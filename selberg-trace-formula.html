@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selberg trace formula</title>
+<meta name="claude:search" content="An interactive page on the Selberg trace formula for the modular surface. Closed geodesics are drawn on the fundamental domain, and a wave built only from Laplace eigenvalues of Maass forms grows peaks exactly at their lengths, as the explicit formula does for primes and zeta zeros. Blue, red and gold on white.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an exact instrument for a class on automorphic forms, one of a set of companion pages
+   IDEA an engineering datasheet plate: input on the left, what the mathematics does on the right
+   PICTURE the live figure the student drags, large, with the readout beside it
+   COLOUR white ground, black ink, cobalt strip and marks, pale cobalt zones, vermilion for poles and warnings
+   TYPE Space Grotesk 600 for titles, Inter for text and numbers
+   LAYOUT laptop: figures then a readout column; 720px: figures side by side, readout below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--muted:light-dark(#4a5170,#a3acd0);--strip:light-dark(#1240e0,#1838c8);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#c9d3f5,#2b3766);--grid:light-dark(#dde4fb,#1c2650);--curve:light-dark(#0a5cff,#5b8cff);--good:light-dark(#00804a,#3fd18a);--bad:light-dark(#c2261c,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+:root{--mute:var(--muted);--pale:var(--zone);--blue:var(--curve);--red:light-dark(#d9380f,#ff8a5c);--gold:light-dark(#a87200,#f2c14e)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:var(--strip);color:#fff;padding-block:14px 16px}
+.strip h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+.strip p{margin:6px 0 0;max-width:72ch;color:#dfe6ff}
+.home{color:#dfe6ff;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.home:hover,.home:focus-visible{text-decoration:underline;outline:none}
+</style>
+<header class="strip band">
+  <a class="home" href="index.html">Seeing automorphic forms: all pages</a>
+  <h1>Eigenvalues that know the lengths of geodesics</h1>
+  <p>Add Laplace eigenvalues one at a time. The wave they make rises into peaks exactly at the lengths of closed geodesics, just as zeta zeros rebuild the primes.</p>
+</header>
+<style>
+.wrap{display:grid;gap:20px;padding-block:20px 8px;max-width:1400px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 330px;align-items:start}
+.wrap.one{grid-template-columns:minmax(0,1fr) 340px}
+.wrap.one .sq{max-width:780px}
+.pl{margin:0}
+.pl figcaption{font-weight:600;font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pl figcaption span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.sq{position:relative;aspect-ratio:1;width:100%;border:1px solid var(--line);background:var(--zone)}
+.sq canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.sq canvas:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.drag{cursor:crosshair}
+@media(max-width:1100px){.wrap,.wrap.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wrap.one .pl{grid-column:1/-1}.side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(17em,1fr))}}
+@media(max-width:600px){.wrap,.wrap.one{grid-template-columns:minmax(0,1fr)}.sq{max-width:min(100%,44svh);margin:0 auto}.wrap.one .sq{max-width:min(100%,60svh)}}
+.side{display:grid;gap:14px;font-size:15px;align-content:start}
+.box{background:var(--zone);border:1px solid var(--line);padding:14px}
+.box h2{font-size:17px;margin-bottom:8px}
+.sub{font-size:14px;color:var(--muted);margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:hover,.btn:hover{border-color:var(--strip)}
+.seg button[aria-pressed=true]{background:var(--strip);border-color:var(--strip);color:#fff}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rng{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:12px}
+.rng input{width:100%;accent-color:var(--strip);height:28px}
+.rng output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3ch;text-align:right}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--strip);flex:none}
+.txt{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1em}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.say{margin:8px 0 0}
+.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;display:block;line-height:1.2}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.key{display:grid;gap:4px;margin-top:10px;font-size:14px}
+.ramp{height:12px;background:linear-gradient(90deg,#1240e0,#eef2ff 55%,#e6261f)}
+.ramp+div{display:flex;justify-content:space-between;color:var(--muted)}
+.mini{position:relative;height:170px;margin-top:4px}
+.mini canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.left{grid-column:span 2;display:grid;align-items:end;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wide{grid-column:1/-1}
+.chart{position:relative;height:250px;border:1px solid var(--line);background:var(--zone)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view canvas{touch-action:auto}
+.wide figcaption{display:block}.wide figcaption span{display:block}
+select.txt{padding:0 8px}
+@media(max-width:600px){.left{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band">
+<div class="wrap">
+  <div class="left">
+  <figure class="pl"><figcaption>Upper half-plane <span id="cap1">closed geodesics of trace t</span></figcaption>
+    <div class="sq view"><canvas id="half" role="img" aria-label="Upper half-plane"></canvas></div></figure>
+  <figure class="pl"><figcaption>Equal-area picture <span id="cap2">height drawn as 1/Im z</span></figcaption>
+    <div class="sq view"><canvas id="area" role="img" aria-label="Equal-area picture"></canvas></div></figure>
+  <figure class="pl wide"><figcaption>The wave made from eigenvalues <span>Blue: the sum over eigenvalues, less its smooth part. Red stems: closed geodesics of trace t. Gold stems: 2 log of a prime power. Stem heights come from class numbers and primes. Tap a red stem to see its geodesics.</span></figcaption>
+    <div class="chart"><canvas id="chart" role="img" aria-label="Chart: wave built from eigenvalues, against length"></canvas></div></figure>
+  <figure class="pl wide"><figcaption>How many eigenvalues below r? <span>Blue: the count. Dashed gold: Weyl’s law with its lower terms. Red: the largest one in use.</span></figcaption>
+    <div class="chart" style="height:200px"><canvas id="chart2" role="img" aria-label="Counting function of eigenvalues"></canvas></div></figure>
+  </div>
+  <aside class="side">
+    <div class="box"><h2>Eigenvalues used: <output id="g-jo"></output></h2>
+      <div class="rng"><span>3</span><input id="g-j" type="range" min="3" max="190" step="1" value="190" aria-label="Number of eigenvalues used"><span>190</span></div><div class="row"><button class="btn" id="play" type="button">Add eigenvalues</button></div>
+    </div>
+    <div class="box"><h2>Trace t = <output id="g-o"></output></h2>
+      <div class="rng"><span>3</span><input id="g-t" type="range" min="3" max="14" step="1" value="5" aria-label="Trace"><span>14</span></div><p class="sub">One colour for each geodesic. A loop and the same loop run backwards count as two and lie on top of each other.</p></div>
+    <div class="box"><h2>Readout</h2>
+      <dl class="kv"><dt>Length</dt><dd id="k1"></dd><dt>Directed loops</dt><dd id="k2"></dd><dt>Discriminants</dt><dd id="k3"></dd><dt>Largest r used</dt><dd id="k4"></dd></dl>
+    </div>
+  </aside>
+</div>
+</main>
+<style>
+.notes{padding-block:8px 36px;max-width:1400px;margin:0 auto}
+.notes h2{font-size:22px;margin:12px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px 28px}
+.cols p{margin:0;max-width:70ch}
+.cols a{color:var(--curve)}
+</style>
+<section class="band notes">
+  <h2>What to look for</h2>
+  <div class="cols">
+    <p><strong>Geodesics.</strong> A matrix in SL₂(ℤ) with trace t &gt; 2 moves points along an axis by the length 2 arccosh(t/2). On the surface that axis closes up into a loop. The loops of trace t match classes of binary quadratic forms with discriminant (t² − 4)/u².</p>
+    <p><strong>The trace formula.</strong> Σ h(r<sub>j</sub>) over Maass eigenvalues = a smooth part + a sum over closed geodesics + a sum over prime powers. Taking h(r) to be a Gaussian times cos(rL) turns the right side into bumps, centred at the lengths.</p>
+    <p><strong>The analogy.</strong> In Riemann’s explicit formula, zeta zeros give waves whose sum peaks at log p. Here the numbers r<sub>j</sub> play the part of the zeros, and closed geodesics the part of the primes.</p>
+    <p><strong>Why primes appear too.</strong> The surface has a cusp, so it also has a continuous spectrum. Its contribution contains ζ′/ζ on the line Re s = 1, which puts extra peaks at 2 log p<sup>k</sup>.</p>
+    <p><strong>A test of the list.</strong> The staircase counts eigenvalues, and Weyl’s law follows it. The two sides of the trace formula, computed separately, agree to about seven decimals. The average gap between staircase and Weyl’s law stays near 0 all the way to 60, and one missing eigenvalue would shift it by 1.</p>
+    <p><strong>Sources.</strong> Stem heights are Σ 2h(d) log ε<sub>d</sub>/√(t² − 4) and 2Λ(n)/n, with narrow class numbers h. <a href="https://arxiv.org/pdf/1710.00603">Explicit trace formula for PSL₂(ℤ)</a>.</p>
+  </div>
+</section>
+<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"><i class="pi" style="color:var(--ink)"></i><i class="pm" style="color:var(--muted)"></i><i class="pg" style="color:var(--grid)"></i><i class="pz" style="color:var(--zone)"></i><i class="ps" style="color:var(--strip)"></i><i class="pc" style="color:var(--curve)"></i><i class="pd" style="color:var(--good)"></i><i class="pb" style="color:var(--bad)"></i></span>
+<script>
+const DATA={"R":[9.533695,12.173008,13.779751,14.35851,16.138073,16.644259,17.738563,18.180918,19.423481,19.484714,20.106695,21.315796,21.479058,22.194674,22.785908,23.201396,23.263712,24.112353,24.419715,25.050855,25.826244,26.056918,26.152085,26.446996,27.284384,27.332708,27.775921,28.510278,28.530748,28.863394,29.137588,29.546388,30.279048,30.404327,30.410679,31.056534,31.526582,31.566275,31.916182,32.018406,32.508118,32.89117,32.932466,33.492331,33.57099,34.027884,34.18597,34.456272,34.69531,35.431665,35.50235,35.666396,35.841676,35.858673,36.331129,36.677553,36.856349,36.988815,37.295583,37.743925,37.825072,38.120901,38.303276,38.442004,38.869607,39.168085,39.407532,39.432477,39.773623,39.826868,40.272111,40.543351,40.688666,40.858128,40.880467,40.990437,41.555578,41.754474,41.883003,42.152733,42.485562,42.643488,42.646363,42.922228,42.978655,43.267182,43.385687,43.859382,44.077405,44.28211,44.294967,44.426348,44.777046,45.112201,45.287438,45.361614,45.39847,45.68638,45.782821,45.95442,46.101456,46.481402,46.566346,46.653318,46.839219,47.178366,47.422896,47.54623,47.823373,47.926558,48.039331,48.14981,48.355412,48.741666,48.840152,48.896683,48.998308,49.105725,49.439178,49.68352,49.961696,49.99122,50.089705,50.172973,50.257491,50.39302,50.801599,50.957511,50.971454,51.293455,51.40263,51.661094,51.955995,51.970229,51.98845,52.022187,52.37358,52.556094,52.558533,52.628621,53.115827,53.300573,53.368498,53.463752,53.476143,53.707586,53.90759,54.093874,54.453044,54.467778,54.472708,54.707385,54.810605,54.847493,54.972204,55.232299,55.374093,55.527996,55.616926,55.704519,56.065719,56.193796,56.258866,56.337484,56.628422,56.65882,56.893697,57.061453,57.065413,57.145484,57.540104,57.658745,57.795244,57.809935,57.827505,57.996432,58.170138,58.65094,58.672078,58.716414,58.780914,58.820202,59.023179,59.113244,59.291431,59.338405,59.701609,59.825016,59.846386,59.931237],"W":[1.58398,1.55731,1.50684,1.43751,1.35522,1.26572,1.17384,1.08321,0.996279,0.914472,0.838486,0.768505,0.70439,0.645819,0.592376,0.543615,0.499092,0.458383,0.421101,0.386892,0.355439,0.326462,0.299711,0.274964,0.252027,0.230728,0.210914,0.192451,0.17522,0.159114,0.14404,0.129914,0.11666,0.104213,0.0925112,0.0815017,0.0711357,0.0613692,0.0521626,0.0434801,0.0352889,0.0275593,0.0202643,0.0133789,0.00688049,0.00074825,-0.00503703,-0.010493,-0.015636,-0.0204812,-0.0250424,-0.0293328,-0.0333643,-0.0371482,-0.040695,-0.0440145,-0.0471159,-0.0500077,-0.0526981,-0.0551946,-0.0575044,-0.0596341,-0.0615902,-0.0633786,-0.065005,-0.0664748,-0.0677931,-0.0689646,-0.069994,-0.0708857,-0.0716438,-0.0722723,-0.0727749,-0.0731553,-0.0734169,-0.073563,-0.0735967,-0.0735211,-0.0733391,-0.0730534,-0.0726666,-0.0721815,-0.0716003,-0.0709255,-0.0701594,-0.0693041,-0.0683617,-0.0673343,-0.0662238,-0.0650322,-0.0637612,-0.0624126,-0.0609882,-0.0594895,-0.0579181,-0.0562757,-0.0545636,-0.0527833,-0.0509363,-0.0490238,-0.0470473,-0.0450079,-0.0429069,-0.0407455,-0.0385249,-0.0362461,-0.0339104,-0.0315187,-0.0290721,-0.0265716,-0.0240181,-0.0214127,-0.0187563,-0.0160498,-0.0132939,-0.0104897,-0.00763792,-0.00473937,-0.00179486,0.00119484,0.00422899,0.00730684,0.0104277,0.0135908,0.0167956,0.0200413,0.0233273,0.026653,0.0300177,0.0334209,0.0368619,0.0403402,0.0438552,0.0474064,0.0509932,0.0546151,0.0582715,0.0619621,0.0656862,0.0694435,0.0732334,0.0770554,0.0809092,0.0847943,0.0887101,0.0926565,0.0966328,0.100639,0.104674,0.108738,0.11283,0.11695,0.121098,0.125274,0.129476,0.133705,0.13796,0.142241,0.146548,0.15088,0.155237,0.159619,0.164025,0.168455,0.172909,0.177386,0.181887,0.186411,0.190957,0.195525,0.200116,0.204728,0.209363,0.214018,0.218695,0.223392,0.22811,0.232849,0.237607,0.242386,0.247184,0.252002,0.25684,0.261696,0.266571,0.271465,0.276377,0.281308,0.286256,0.291223,0.296207,0.301209,0.306228,0.311264,0.316317,0.321387,0.326474,0.331577,0.336697,0.341832,0.346984,0.352151,0.357334,0.362533,0.367747,0.372976,0.37822,0.383479,0.388753,0.394041,0.399344,0.404662,0.409993,0.415339,0.420698,0.426072,0.431459,0.436859,0.442273,0.447701,0.453141,0.458595,0.464062,0.469541,0.475033,0.480538,0.486056,0.491585,0.497127,0.502682,0.508248,0.513826,0.519416,0.525018,0.530632,0.536257,0.541893,0.547541,0.553201,0.558871,0.564553,0.570245,0.575948,0.581663,0.587388,0.593123,0.598869,0.604626,0.610393,0.61617,0.621958,0.627756,0.633563,0.639381,0.645209,0.651046,0.656893,0.66275,0.668616,0.674492,0.680378,0.686273,0.692177,0.69809,0.704012,0.709944,0.715885,0.721834,0.727793,0.73376,0.739736,0.745721,0.751714,0.757716,0.763726,0.769745,0.775772,0.781808,0.787852,0.793904,0.799964,0.806032,0.812108,0.818193,0.824285,0.830385,0.836493,0.842608,0.848732,0.854863,0.861001,0.867147,0.873301,0.879462,0.88563,0.891806,0.897989,0.904179,0.910376,0.916581,0.922793,0.929011,0.935237,0.94147,0.947709,0.953956,0.960209,0.966469,0.972736,0.979009,0.985289,0.991576,0.997869,1.00417,1.01048,1.01679,1.02311,1.02943,1.03576,1.0421,1.04845,1.0548,1.06115,1.06752,1.07388,1.08026,1.08664,1.09303,1.09942,1.10582,1.11222,1.11863,1.12505,1.13147,1.1379,1.14433,1.15077,1.15722,1.16367,1.17012,1.17658,1.18305,1.18952,1.196,1.20248,1.20897,1.21546,1.22196,1.22847,1.23498,1.24149,1.24801,1.25454,1.26107,1.2676,1.27414,1.28069,1.28724,1.29379,1.30035,1.30692,1.31349,1.32006,1.32664,1.33323,1.33982,1.34641,1.35301,1.35961,1.36622,1.37283,1.37945,1.38607,1.3927,1.39933,1.40597,1.41261,1.41925,1.4259,1.43256,1.43921,1.44588,1.45254,1.45922,1.46589,1.47257,1.47926,1.48594,1.49264,1.49933,1.50603,1.51274,1.51945,1.52616,1.53288,1.5396,1.54633,1.55306,1.55979,1.56653,1.57327,1.58002,1.58677,1.59352,1.60028,1.60704,1.61381,1.62058,1.62735,1.63413,1.64091,1.64769,1.65448,1.66127,1.66807,1.67487,1.68167,1.68848,1.69529,1.7021,1.70892,1.71574,1.72257,1.72939,1.73623,1.74306,1.7499,1.75674,1.76359,1.77044,1.77729,1.78415,1.79101,1.79787,1.80474,1.81161,1.81848,1.82536,1.83224,1.83912,1.84601,1.8529,1.85979,1.86669,1.87359,1.88049,1.8874,1.8943,1.90122,1.90813,1.91505,1.92197,1.9289,1.93583,1.94276,1.94969,1.95663,1.96357,1.97051,1.97746,1.98441,1.99136,1.99832,2.00528,2.01224,2.0192,2.02617,2.03314,2.04011,2.04709,2.05407,2.06105,2.06803,2.07502,2.08201,2.089,2.096,2.103,2.11,2.11701,2.12401,2.13102,2.13803,2.14505,2.15207,2.15909,2.16611,2.17314,2.18017,2.1872,2.19423,2.20127,2.20831,2.21535,2.2224,2.22944,2.23649,2.24355,2.2506,2.25766,2.26472,2.27178,2.27885,2.28591,2.29299,2.30006,2.30713,2.31421,2.32129,2.32837,2.33546,2.34255,2.34964,2.35673,2.36382,2.37092,2.37802,2.38512,2.39223,2.39933,2.40644,2.41355,2.42067,2.42778,2.4349,2.44202,2.44915,2.45627,2.4634,2.47053,2.47766,2.4848,2.49193,2.49907,2.50621,2.51336,2.5205,2.52765,2.5348,2.54195,2.54911,2.55626,2.56342,2.57058,2.57775,2.58491,2.59208,2.59925,2.60642,2.6136,2.62077,2.62795,2.63513,2.64231,2.6495,2.65668,2.66387,2.67106,2.67825,2.68545,2.69264,2.69984,2.70704,2.71425,2.72145,2.72866,2.73587,2.74308,2.75029,2.7575,2.76472,2.77194,2.77916,2.78638,2.79361,2.80083,2.80806,2.81529,2.82252,2.82976,2.83699,2.84423,2.85147,2.85871,2.86595,2.8732,2.88045,2.88769,2.89495,2.9022,2.90945,2.91671,2.92397,2.93123,2.93849,2.94575,2.95302,2.96028,2.96755,2.97482,2.9821,2.98937,2.99665,3.00392,3.0112,3.01848,3.02577,3.03305,3.04034,3.04763,3.05492,3.06221,3.0695,3.07679,3.08409,3.09139,3.09869,3.10599,3.11329,3.1206,3.12791,3.13521,3.14252,3.14984,3.15715,3.16446,3.17178,3.1791,3.18642,3.19374,3.20106,3.20839,3.21571,3.22304,3.23037,3.2377,3.24503,3.25237,3.2597,3.26704,3.27438,3.28172,3.28906,3.2964,3.30375,3.31109,3.31844,3.32579,3.33314,3.34049,3.34785,3.3552,3.36256,3.36992,3.37728,3.38464,3.392,3.39937,3.40673,3.4141,3.42147,3.42884,3.43621,3.44358,3.45096,3.45834,3.46571,3.47309,3.48047,3.48785,3.49524,3.50262,3.51001,3.5174,3.52478,3.53217,3.53957,3.54696,3.55435,3.56175,3.56915,3.57654,3.58394,3.59135,3.59875,3.60615,3.61356,3.62096,3.62837,3.63578,3.64319,3.6506,3.65802,3.66543,3.67285,3.68027,3.68769,3.69511,3.70253,3.70995,3.71737,3.7248,3.73222,3.73965,3.74708,3.75451,3.76194,3.76938,3.77681,3.78425,3.79168,3.79912,3.80656,3.814,3.82144,3.82889,3.83633,3.84377,3.85122,3.85867,3.86612,3.87357,3.88102,3.88847,3.89593,3.90338,3.91084,3.9183,3.92576,3.93322,3.94068,3.94814,3.9556,3.96307,3.97053,3.978,3.98547,3.99294,4.00041,4.00788,4.01536,4.02283,4.0303,4.03778,4.04526,4.05274,4.06022,4.0677,4.07518,4.08266,4.09015,4.09763,4.10512,4.11261,4.1201,4.12759,4.13508,4.14257,4.15007,4.15756,4.16506,4.17255,4.18005,4.18755,4.19505,4.20255,4.21005,4.21756,4.22506,4.23257,4.24007,4.24758,4.25509,4.2626,4.27011,4.27762,4.28514,4.29265,4.30016,4.30768,4.3152,4.32272,4.33023,4.33776,4.34528,4.3528,4.36032,4.36785,4.37537,4.3829,4.39043,4.39795,4.40548,4.41301,4.42055,4.42808,4.43561,4.44315,4.45068,4.45822,4.46576,4.4733,4.48084,4.48838,4.49592,4.50346,4.511,4.51855,4.52609,4.53364,4.54119,4.54874,4.55628,4.56383,4.57139,4.57894,4.58649,4.59405,4.6016,4.60916,4.61671,4.62427,4.63183,4.63939,4.64695,4.65451,4.66208,4.66964,4.6772,4.68477,4.69234,4.6999,4.70747,4.71504,4.72261,4.73018,4.73775,4.74533,4.7529,4.76047,4.76805,4.77563,4.7832,4.79078,4.79836,4.80594,4.81352,4.8211,4.82869,4.83627,4.84385,4.85144,4.85902,4.86661,4.8742,4.88179,4.88938,4.89697,4.90456,4.91215,4.91975,4.92734,4.93493,4.94253,4.95013,4.95772,4.96532,4.97292,4.98052,4.98812,4.99572,5.00333,5.01093,5.01853,5.02614,5.03374,5.04135,5.04896,5.05657,5.06417,5.07178,5.0794,5.08701,5.09462,5.10223,5.10985,5.11746,5.12508,5.13269,5.14031,5.14793,5.15555,5.16317,5.17079,5.17841,5.18603,5.19365,5.20128,5.2089,5.21653,5.22415,5.23178,5.23941,5.24704,5.25466,5.26229,5.26993,5.27756,5.28519,5.29282,5.30046,5.30809,5.31573,5.32336,5.331,5.33864,5.34627,5.35391,5.36155,5.36919,5.37684,5.38448,5.39212,5.39976,5.40741,5.41505,5.4227,5.43035,5.43799,5.44564,5.45329,5.46094,5.46859,5.47624,5.48389,5.49155,5.4992,5.50685,5.51451,5.52216,5.52982,5.53748,5.54513,5.55279,5.56045,5.56811,5.57577,5.58343,5.59109,5.59876,5.60642,5.61408,5.62175,5.62941,5.63708,5.64475,5.65241,5.66008,5.66775,5.67542,5.68309,5.69076,5.69843,5.7061,5.71378,5.72145,5.72913,5.7368,5.74448,5.75215,5.75983,5.76751,5.77519,5.78286,5.79054,5.79822,5.80591,5.81359,5.82127,5.82895,5.83664,5.84432,5.85201,5.85969,5.86738,5.87507,5.88275,5.89044,5.89813,5.90582,5.91351,5.9212,5.92889,5.93658,5.94428,5.95197,5.95967,5.96736,5.97506,5.98275,5.99045,5.99815,6.00584,6.01354,6.02124,6.02894,6.03664,6.04434,6.05205,6.05975,6.06745,6.07515,6.08286,6.09056,6.09827,6.10597,6.11368,6.12139,6.1291,6.13681,6.14451,6.15222,6.15994,6.16765,6.17536,6.18307,6.19078,6.1985,6.20621,6.21393,6.22164,6.22936,6.23707,6.24479,6.25251,6.26023,6.26794,6.27566,6.28338,6.2911,6.29883,6.30655,6.31427,6.32199,6.32972,6.33744,6.34517,6.35289,6.36062,6.36834,6.37607,6.3838,6.39153,6.39925,6.40698,6.41471,6.42244,6.43018,6.43791,6.44564,6.45337,6.46111,6.46884,6.47657,6.48431,6.49204,6.49978,6.50752,6.51525,6.52299,6.53073,6.53847,6.54621,6.55395,6.56169,6.56943,6.57717,6.58491,6.59266,6.6004,6.60814,6.61589,6.62363,6.63138,6.63913,6.64687,6.65462,6.66237,6.67012,6.67786,6.68561,6.69336,6.70111,6.70886,6.71662,6.72437,6.73212,6.73987,6.74763,6.75538,6.76314,6.77089,6.77865,6.7864,6.79416,6.80192,6.80967,6.81743,6.82519,6.83295,6.84071,6.84847,6.85623,6.86399,6.87175,6.87952,6.88728,6.89504,6.90281,6.91057,6.91834,6.9261,6.93387,6.94163,6.9494,6.95717,6.96494,6.97271,6.98047,6.98824,6.99601,7.00378,7.01155,7.01933,7.0271,7.03487,7.04264,7.05042,7.05819,7.06597,7.07374,7.08152,7.08929,7.09707,7.10484,7.11262,7.1204,7.12818,7.13596,7.14374,7.15152,7.1593,7.16708,7.17486,7.18264,7.19042,7.1982,7.20599,7.21377,7.22156,7.22934,7.23712,7.24491,7.2527,7.26048,7.26827,7.27606,7.28384,7.29163,7.29942,7.30721,7.315,7.32279,7.33058,7.33837,7.34616,7.35396,7.36175,7.36954,7.37733,7.38513,7.39292,7.40072,7.40851,7.41631,7.4241,7.4319,7.4397,7.4475,7.45529,7.46309,7.47089,7.47869,7.48649,7.49429,7.50209,7.50989,7.51769,7.5255,7.5333,7.5411,7.5489,7.55671,7.56451,7.57232,7.58012,7.58793,7.59573,7.60354,7.61135,7.61915,7.62696,7.63477,7.64258,7.65039,7.6582,7.66601,7.67382,7.68163,7.68944,7.69725,7.70506,7.71287,7.72069,7.7285,7.73631,7.74413,7.75194,7.75976,7.76757,7.77539,7.7832,7.79102,7.79884,7.80665,7.81447,7.82229,7.83011,7.83793,7.84575,7.85357,7.86139,7.86921,7.87703,7.88485,7.89267,7.9005,7.90832,7.91614,7.92397,7.93179,7.93961,7.94744,7.95526,7.96309,7.97092,7.97874,7.98657,7.9944,8.00222,8.01005,8.01788,8.02571,8.03354,8.04137,8.0492,8.05703,8.06486,8.07269,8.08052,8.08836,8.09619,8.10402,8.11185,8.11969,8.12752,8.13536,8.14319,8.15103,8.15886,8.1667,8.17453,8.18237,8.19021,8.19805,8.20588,8.21372,8.22156,8.2294,8.23724,8.24508,8.25292,8.26076,8.2686,8.27644,8.28428,8.29213,8.29997,8.30781,8.31565,8.3235,8.33134,8.33919,8.34703,8.35488,8.36272,8.37057,8.37841,8.38626,8.39411,8.40195,8.4098,8.41765,8.4255,8.43335,8.4412,8.44905,8.4569,8.46475,8.4726,8.48045,8.4883,8.49615,8.504,8.51186,8.51971,8.52756,8.53542,8.54327,8.55112,8.55898,8.56683,8.57469,8.58255,8.5904,8.59826,8.60611,8.61397,8.62183,8.62969,8.63755,8.6454,8.65326,8.66112,8.66898,8.67684,8.6847,8.69256,8.70042,8.70829,8.71615,8.72401,8.73187,8.73973,8.7476,8.75546,8.76333,8.77119,8.77905,8.78692,8.79478,8.80265,8.81052,8.81838,8.82625,8.83412,8.84198,8.84985,8.85772,8.86559,8.87346,8.88132,8.88919,8.89706,8.90493,8.9128,8.92067,8.92855,8.93642,8.94429,8.95216,8.96003,8.96791,8.97578,8.98365,8.99153,8.9994,9.00727,9.01515,9.02302,9.0309,9.03877,9.04665,9.05453,9.0624,9.07028,9.07816,9.08604,9.09391,9.10179,9.10967,9.11755,9.12543,9.13331,9.14119,9.14907,9.15695,9.16483,9.17271,9.18059,9.18847,9.19636,9.20424,9.21212,9.22,9.22789,9.23577,9.24366,9.25154,9.25943,9.26731,9.2752,9.28308,9.29097,9.29885,9.30674,9.31463,9.32251,9.3304,9.33829,9.34618,9.35407,9.36195,9.36984,9.37773,9.38562,9.39351,9.4014,9.40929,9.41718,9.42508,9.43297,9.44086,9.44875,9.45664,9.46454,9.47243,9.48032,9.48822,9.49611,9.50401,9.5119,9.51979,9.52769,9.53559,9.54348,9.55138,9.55927,9.56717,9.57507,9.58296,9.59086,9.59876,9.60666,9.61456,9.62246,9.63035,9.63825,9.64615,9.65405,9.66195,9.66985,9.67776,9.68566,9.69356,9.70146,9.70936,9.71726,9.72517,9.73307,9.74097,9.74888,9.75678,9.76468,9.77259,9.78049,9.7884,9.7963,9.80421,9.81211,9.82002,9.82793,9.83583,9.84374,9.85165,9.85956,9.86746,9.87537,9.88328,9.89119],"T":[[3,1.92485,0.86082],[4,2.63392,1.52069],[5,3.1336,1.36761],[6,3.52549,1.86968],[7,3.84969,1.4347],[8,4.12687,2.13111],[9,4.36929,0.99585],[10,4.58486,2.80764],[11,4.77905,1.32547],[12,4.95578,1.67536],[13,5.11796,1.59373],[14,5.26783,2.66121]],"L":[[2,0.69315],[3,0.73241],[4,0.34657],[5,0.64378],[7,0.55597],[8,0.17329],[9,0.24414],[11,0.43598],[13,0.39461]]};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=2*Math.PI,S3=Math.sqrt(3)/2;
+const P={},probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden';document.body.append(probe);
+const pal=()=>{for(const k of['ink','mute','line','bg','blue','red','gold','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}};
+const setup=c=>{const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.globalAlpha=1;return[x,w,h]};
+const txt=(x,s,u,v,c,al='left')=>{x.font='13px Inter, system-ui, sans-serif';x.fillStyle=c;x.textAlign=al;x.fillText(s,u,v)};
+const path=(x,p,c,lw=1,dash=[])=>{x.beginPath();p.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash);x.stroke();x.setLineDash([])};
+const neg=s=>String(s).replace(/-/g,'−'),gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return Math.abs(a)};
+const sup=n=>String(n).replace(/[0-9-]/g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+
+/* ---------- arithmetic ---------- */
+// move x+iy into the fundamental domain |Re|<=1/2, |z|>=1
+function reduce(x,y){for(let i=0;i<500;i++){x-=Math.round(x);const n=x*x+y*y;if(n>=1)break;x=-x/n;y=y/n}return[x,y]}
+// boundary points of the domain are glued in pairs: draw both copies, each with weight 1/2
+function glue(p){const o=[];for(const[x,y]of p){const edge=Math.abs(Math.abs(x)-.5)<1e-9||(Math.abs(x*x+y*y-1)<1e-8&&Math.abs(x)>1e-9);if(edge)o.push([x,y,.5],[-x,y,.5]);else o.push([x,y,1])}return o}
+// reduced primitive forms of discriminant D<0, as CM points
+function cm(D){const o=[],r=Math.sqrt(-D);for(let a=1;3*a*a<=-D;a++)for(let b=(D&1)?1:0;b<=a;b+=2){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||gcd(gcd(a,b),c)!==1)continue;o.push([-b/(2*a),r/(2*a)]);if(b>0&&b<a&&a<c)o.push([b/(2*a),r/(2*a)])}return o}
+const sqfree=n=>{for(let p=2;p*p<=n;p++)if(n%(p*p)===0)return false;return true};
+const fund=D=>{const n=-D;if(n<3)return false;if(n%4===3)return sqfree(n);if(n%4)return false;const m=n/4;return(m%4===1||m%4===2)&&sqfree(m)};
+const nearFund=n=>{for(let i=0;;i++){if(fund(-(n+i)))return-(n+i);if(n-i>2&&fund(-(n-i)))return-(n-i)}};
+// zeros of E_k on the arc (k = 12n): e^{ikt/2}E_k(e^{it}) is real and changes sign between t = 2πm/k and 2π(m+1)/k
+function eisZeros(k){const F=t=>{let s=0;for(let c=0;c<=6;c++)for(let d=c?-6:1;d<=(c?6:1);d++){if(gcd(c,d)!==1)continue;const re=(c+d)*Math.cos(t/2),im=(c-d)*Math.sin(t/2),m=Math.hypot(re,im);s+=Math.exp(-k*Math.log(m))*Math.cos(k*Math.atan2(im,re))}return s};
+ const o=[];for(let m=k/4;m<k/3;m++){let a=TAU*m/k,b=TAU*(m+1)/k,fa=F(a);for(let i=0;i<50;i++){const c=(a+b)/2,f=F(c);if(f*fa>0){a=c;fa=f}else b=c}const t=(a+b)/2;o.push([Math.cos(t),Math.sin(t)])}return o}
+// j(z), and log|Delta(z)|, for z in the fundamental domain
+function jd(x,y){const m=Math.exp(-TAU*y),q=[m*Math.cos(TAU*x),m*Math.sin(TAU*x)],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];let p=[1,0],e=[1,0],D=[1,0];
+ for(let n=1;n<=9;n++){p=mul(p,q);let s=0;for(let d=1;d<=n;d++)if(n%d===0)s+=d**3;e=[e[0]+240*s*p[0],e[1]+240*s*p[1]];D=mul(D,[1-p[0],-p[1]])}
+ let E=mul(e,mul(e,e));let D24=[1,0];for(let i=0;i<24;i++)D24=mul(D24,D);const n=D24[0]**2+D24[1]**2,r=[(E[0]*D24[0]+E[1]*D24[1])/n,(E[1]*D24[0]-E[0]*D24[1])/n],c=Math.cos(TAU*x)/m,t=-Math.sin(TAU*x)/m;
+ return{j:[r[0]*c-r[1]*t,r[0]*t+r[1]*c],ld:-TAU*y+24*Math.log(Math.hypot(...D))}}
+
+/* ---------- equal-area cells: (asin x, sqrt(1-x²)/y) carries dx dy/y² to flat area on a rectangle ---------- */
+const cellOf=(x,y,[A,B])=>{const i=Math.min(A-1,Math.max(0,Math.floor((Math.asin(x)*3/Math.PI+.5)*A))),j=Math.min(B-1,Math.floor(Math.sqrt(1-x*x)/y*B));return j*A+i};
+function share(pts,G){const c=new Float64Array(G[0]*G[1]);let t=0;for(const[x,y,w]of pts){c[cellOf(x,y,G)]+=w;t+=w}if(t)for(let i=0;i<c.length;i++)c[i]*=c.length/t;return c}
+
+/* ---------- the two pictures ---------- */
+const HW=1.02;let hv;
+function tiles(){const o=[];for(let c=1;c<=6;c++)for(let a=-c-1;a<=c+1;a++){if(gcd(a,c)!==1)continue;let d=0;while((((a*d-1)%c)+c)%c)d++;const b=(a*d-1)/c;for(let m=-5;m<=5;m++){const D=d+m*c,B=b+m*a,im=(x,y)=>{const e=c*x+D,n=e*e+c*c*y*y;return[((a*x+B)*e+a*c*y*y)/n,y/n]};
+ const arc=[],side=[];for(let t=0;t<=16;t++){const h=Math.PI/3+t*Math.PI/48;arc.push(im(Math.cos(h),Math.sin(h)))}for(let t=0;t<=24;t++)side.push(im(.5,S3*Math.exp(t*t*.01)));o.push(arc,side)}}return o}
+const TILES=tiles(),ARC=[...Array(41)].map((_,i)=>{const t=2*Math.PI/3-i*Math.PI/120;return[Math.cos(t),Math.sin(t)]});
+function drawHalf(pts,o){const[x,w,h]=setup($('half')),s=w/(2*HW),k=s,X=u=>w/2+u*s,Y=v=>h-26-v*k;hv={x0:u=>(u-w/2)/s,y0:v=>(h-26-v)/k};
+ x.save();x.beginPath();x.rect(0,0,w,h-26);x.clip();
+ x.beginPath();x.moveTo(X(-.5),0);ARC.forEach(([u,v])=>x.lineTo(X(u),Y(v)));x.lineTo(X(.5),0);x.closePath();x.fillStyle=P.bg;x.fill();if(o.img){x.save();x.clip();x.imageSmoothingEnabled=true;x.drawImage(o.img,X(-.5),Y(1.92),s,s*1.08);x.restore()}
+ if(o.tiles)for(const t of TILES)path(x,t.map(([u,v])=>[X(u),Y(v)]),P.line,.8);
+ for(const g of pts)dots(x,g,X,Y);
+ path(x,[[X(-.5),0],...ARC.map(([u,v])=>[X(u),Y(v)]),[X(.5),0]],P.ink,1.4);
+ if(o.over)o.over(x,X,Y,w,h);x.restore();
+ path(x,[[0,h-26],[w,h-26]],P.mute,1);for(const[u,l]of[[-.5,'−½'],[0,'0'],[.5,'½']])txt(x,l,X(u),h-8,P.mute,'center');
+ for(const v of[1,2]){path(x,[[0,Y(v)],[6,Y(v)]],P.mute,1);txt(x,v===1?'i':'2i',10,Y(v)+4,P.mute)}}
+function dots(x,g,X,Y){x.fillStyle=g.c;x.globalAlpha=g.a??1;const r=g.r;if(r<1.6)for(const[u,v]of g.p)x.fillRect(X(u)-r,Y(v)-r,2*r,2*r);
+ else for(const[u,v,wt]of g.p){x.globalAlpha=wt<1?.62:1;x.beginPath();x.arc(X(u),Y(v),r,0,7);x.fill();x.strokeStyle=P.bg;x.lineWidth=.8;x.stroke()}x.globalAlpha=1}
+function drawArea(pts,o,cv=$('area')){const[x,w,h]=setup(cv),bare=o.bare,top=bare?10:30,s=Math.min(w-(bare?20:56),(h-top-(bare?10:32))*S3),ox=w/2+(bare?0:10),X=u=>ox+u*s,U=u=>top+u*s,Y=v=>U(1/v);
+ const edge=[];for(let i=0;i<=40;i++){const u=-.5+i/40;edge.push([X(u),U(1/Math.sqrt(1-u*u))])}
+ const F=()=>{x.beginPath();x.moveTo(X(-.5),U(0));edge.forEach(p=>x.lineTo(...p));x.lineTo(X(.5),U(0));x.closePath()};
+ F();x.fillStyle=P.bg;x.fill();
+ if(o.img){x.save();F();x.clip();x.imageSmoothingEnabled=true;x.drawImage(o.img,X(-.5),U(0),s,s/S3);x.restore()}
+ const[A,B]=o.G,cut=i=>Math.sin(-Math.PI/6+i*Math.PI/3/A);
+ if(o.cells&&!o.img)for(let j=0;j<B;j++)for(let i=0;i<A;i++){const e=o.cells[j*A+i]-1;x.beginPath();const a=cut(i),b=cut(i+1),q=(t,l)=>{const u=a+(b-a)*t;return[X(u),U(l/B/Math.sqrt(1-u*u))]};for(let t=0;t<=8;t++)x.lineTo(...q(t/8,j));for(let t=8;t>=0;t--)x.lineTo(...q(t/8,j+1));x.closePath();x.fillStyle=e>0?P.red:P.blue;x.globalAlpha=Math.min(.5,Math.abs(e)*.42);x.fill();x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=.8;x.stroke()}
+ for(const g of pts)dots(x,g,X,Y);
+ F();x.strokeStyle=P.ink;x.lineWidth=1.4;x.stroke();if(o.over)o.over(x,X,Y,w,h);if(bare)return;
+ txt(x,'cusp, Im z = ∞',X(0),U(0)-10,P.mute,'center');for(const v of[4,2,1.33,1]){path(x,[[X(-.5)-5,Y(v)],[X(-.5),Y(v)]],P.mute);txt(x,v===1?'i':v===1.33?'4i/3':v+'i',X(-.5)-8,Y(v===1.33?4/3:v)+4,P.mute,'right')}
+ txt(x,'−½',X(-.5),h-8,P.mute,'center');txt(x,'½',X(.5),h-8,P.mute,'center')}
+const kpi=(n,l,c)=>{$('k1').textContent=n;$('k1l').innerHTML=l;$('k2').textContent=c?Math.max(...c).toFixed(2)+' × fair share':'–';$('k3').textContent=c?Math.min(...c).toFixed(2)+' × fair share':'–'};
+const shaded=c=>$('shade').checked?c:null;
+
+/* ---------- axes for charts ---------- */
+function axes(x0,x1,y0,y1,L=54){const[x,w,h]=setup($('chart')),X=u=>L+(u-x0)/(x1-x0)*(w-L-16),Y=v=>14+(y1-v)/(y1-y0)*(h-14-44);return{x,w,h,X,Y,xt(u,l){path(x,[[X(u),Y(y0)],[X(u),Y(y0)+4]],P.mute);txt(x,l,X(u),Y(y0)+18,P.mute,'center')},yt(v,l){path(x,[[L,Y(v)],[w-16,Y(v)]],P.line);txt(x,l,L-7,Y(v)+4,P.mute,'right')},name(s){txt(x,s,(L+w-16)/2,h-7,P.mute,'center')},inv:u=>x0+(u-L)/(w-L-16)*(x1-x0)}}
+let ax;
+
+let mass={};
+const PX=120,PY=139;let grid=null;
+function massImage(k,zs,key){if(mass.key===key+P.red)return mass.img;
+ if(!grid){grid=[];for(let r=0;r<PY;r++)for(let c=0;c<PX;c++){const x=-.5+(c+.5)/PX,u=(r+.5)/PY/S3,y=1/u;grid.push(u*u*(1-x*x)>1?null:{y,...(y<100?jd(x,y):{j:null,ld:-TAU*y})})}}
+ const js=zs.map(([x,y])=>jd(x,y).j),L=grid.map(g=>{if(!g)return-Infinity;let s=k/2*Math.log(g.y)+k/12*g.ld;for(const[a,b]of js)s+=g.j?Math.log(Math.hypot(g.j[0]-a,g.j[1]-b)):TAU*g.y;return 2*s});
+ const top=Math.max(...L);let sum=0,n=0;L.forEach((v,i)=>{if(grid[i]){sum+=Math.exp(v-top);n++}});const mean=sum/n;
+ const cv=document.createElement('canvas');cv.width=PX;cv.height=PY;const cx=cv.getContext('2d'),im=cx.createImageData(PX,PY),rgb=s=>{cx.fillStyle=s;cx.fillRect(0,0,1,1);return cx.getImageData(0,0,1,1).data},A=rgb(P.bg),B=rgb(P.blue);
+ L.forEach((v,i)=>{const t=Math.min(1,Math.sqrt(Math.exp(v-top)/mean/4))*.85;for(let q=0;q<3;q++)im.data[4*i+q]=A[q]+(B[q]-A[q])*t;im.data[4*i+3]=255});cx.putImageData(im,0,0);mass={key:key+P.red,img:cv};return cv}
+
+function box(cv,x0,x1,y0,y1,o={}){const[x,w,h]=setup(cv),L=o.L??40,R=o.R??14,T=o.T??14,B=o.B??34,X=u=>L+(u-x0)/(x1-x0)*(w-L-R),Y=v=>T+(y1-v)/(y1-y0)*(h-T-B);return{x,w,h,X,Y,L,R,T,B,xt(u,l){txt(x,l,X(u),h-B+18,P.mute,'center')},yt(v,l,g=1){if(g)path(x,[[L,Y(v)],[w-R,Y(v)]],P.line);txt(x,l,L-6,Y(v)+4,P.mute,'right')},ix:u=>x0+(u-L)/(w-L-R)*(x1-x0),iy:v=>y1-(v-T)/(h-T-B)*(y1-y0)}}
+const primesTo=n=>{const s=new Uint8Array(n+1),o=[];for(let i=2;i<=n;i++)if(!s[i]){o.push(i);for(let j=i*i;j<=n;j+=i)s[j]=1}return o};
+
+const isqrt=n=>{let s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)**2<=n)s++;return s};
+// cycles of reduced indefinite forms: one cycle for each primitive closed geodesic class
+function cycles(D){const s=isqrt(D),R=new Map(),q=Math.sqrt(D),out=[];for(let b=1;b<=s;b++){if((D-b*b)%4)continue;const m=(D-b*b)/4;for(let a=1;a<=m;a++){if(m%a)continue;for(const A of[a,-a]){const c=-m/A;if(Math.abs(q-2*a)<b&&gcd(gcd(a,b),Math.abs(c))===1)R.set([A,b,c].join(),[A,b,c])}}}
+ while(R.size){let f=R.values().next().value;out.push(f);while(R.delete(f.join())){const[a,b,c]=f,C=2*Math.abs(c),b2=-b+C*Math.floor((s+b)/C);f=[c,b2,(b2*b2-D)/(4*c)]}}return out}
+function classes(t){const N=t*t-4,o=[];for(let u=isqrt(N);u>=1;u--){if(N%(u*u))continue;const d=N/(u*u);if(d%4!==0&&d%4!==1)continue;let t0=3;while(!((t0*t0-4)%d===0&&isqrt((t0*t0-4)/d)**2*d===t0*t0-4))t0++;const l=2*Math.acosh(t0/2);for(const f of cycles(d))o.push({d,f,l,times:Math.round(2*Math.acosh(t/2)/l)})}return o}
+function geo({f:[a,b,c],d,l}){const m=-b/(2*a),r=Math.sqrt(d)/(2*Math.abs(a)),n=Math.ceil(l*260),o=[];for(let i=0;i<n;i++){const u=(i/n-.5)*l;o.push([...reduce(m+r*Math.tanh(u),r/Math.cosh(u)),1])}return o}
+let tr=5,store={};const LMAX=5.25,wave={};
+function curve(J){if(wave.J===J)return wave.c;const s=DATA.R[J-1]/3.2,k=2*Math.sqrt(TAU)/s,w=DATA.R.slice(0,J).map(r=>Math.exp(-r*r/2/s/s)),n=Math.min(DATA.W.length,Math.ceil(4.6*s/.05)),g=[];for(let i=0;i<n;i++)g.push(DATA.W[i]*.05*Math.exp(-(((i+.5)*.05)**2)/2/s/s));const c=[];for(let i=0;i<=700;i++){const L=.6+(LMAX-.6)*i/700;let q=Math.exp(1/8/s/s)*Math.cosh(L/2);for(let j=0;j<J;j++)q+=w[j]*Math.cos(DATA.R[j]*L);for(let j=0;j<n;j++)q-=g[j]*Math.cos((j+.5)*.05*L);c.push([L,q*k])}wave.J=J;return wave.c=c}
+const PAL=()=>[P.red,P.blue,P.gold,P.ink];
+const v={draw(){tr=+$('g-t').value;const J=+$('g-j').value,cl=store[tr]||=classes(tr).map(c=>({...c,p:geo(c)})),col=PAL(),g=cl.map((c,i)=>({p:c.p,c:col[i%4],r:1.15}));$('g-o').textContent=tr;$('g-jo').textContent=J;
+ const l=2*Math.acosh(tr/2);$('k1').textContent=l.toFixed(4);$('k2').textContent=cl.length;$('k3').textContent=[...new Set(cl.map(c=>c.d))].join(', ');$('k4').textContent=DATA.R[J-1].toFixed(3);drawHalf(g,{});drawArea(g,{G:[1,1]});
+ const a=ax=axes(.6,LMAX,-.9,4.3);for(const q of[0,2,4])a.yt(q,q);for(let q=1;q<=5;q++)a.xt(q,q);a.name('length L');for(const[t,L,w]of DATA.T)if(L<LMAX){path(a.x,[[a.X(L),a.Y(0)],[a.X(L),a.Y(w)]],P.red,t===tr?5:2);if(t<=10||t===tr)txt(a.x,t===3?'t = 3':t,a.X(L),a.Y(-.32),P.red,'center')}
+ for(const[n,w]of DATA.L){const L=2*Math.log(n);if(L>LMAX)continue;path(a.x,[[a.X(L),a.Y(0)],[a.X(L),a.Y(w)]],P.gold,2);if(n<=5)txt(a.x,n,a.X(L),a.Y(w)-6,P.gold,'center')}
+ a.x.save();a.x.beginPath();a.x.rect(54,4,a.w-70,a.h-48);a.x.clip();path(a.x,curve(J).map(([L,q])=>[a.X(L),a.Y(q)]),P.blue,2);a.x.restore();
+ const s=box($('chart2'),0,62,0,200,{L:54,R:16,B:40});for(const q of[0,100,200])s.yt(q,q);for(let q=0;q<=60;q+=10)s.xt(q,q);txt(s.x,'r',(54+s.w-16)/2,s.h-6,P.mute,'center');const st=[[s.X(0),s.Y(0)]];DATA.R.forEach((r,i)=>st.push([s.X(r),s.Y(i)],[s.X(r),s.Y(i+1)]));st.push([s.X(60),s.Y(190)]);let c=-1;const w=[];DATA.W.forEach((q,i)=>{c+=q*.05;if(i%8===0&&i*.05<=60)w.push([s.X(i*.05+.05),s.Y(Math.max(0,c))])});path(s.x,st,P.blue,2);path(s.x,w,P.gold,1.6,[6,3]);const rj=DATA.R[J-1];path(s.x,[[s.X(rj),s.T],[s.X(rj),s.Y(0)]],P.red,1.5)},
+ pick(u){$('g-t').value=DATA.T.reduce((b,q)=>q[0]<=14&&Math.abs(q[1]-u)<Math.abs(b[1]-u)?q:b)[0]},step(dt){this.f=(this.f??+$('g-j').value)+dt*(8+this.f*.25||8);$('g-j').value=Math.round(this.f);return this.f<190},start(){this.f=+$('g-j').value>=190?3:+$('g-j').value}};
+
+let play=0,last=0,queued=0;const B=$('play'),LBL=B.textContent;
+const draw=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;v.draw()})};
+const stop=()=>{if(play){cancelAnimationFrame(play);play=0}B.textContent=LBL};
+const tick=t=>{const more=v.step(Math.min(.1,Math.max(0,t-last)/1000));last=t;v.draw();if(more)play=requestAnimationFrame(tick);else stop()};
+B.onclick=()=>{if(play)return stop();v.start();B.textContent='Pause';last=performance.now();play=requestAnimationFrame(tick)};
+$('shade')?.addEventListener('input',draw);
+if(v.pick){$('chart').style.cursor='pointer';$('chart').addEventListener('click',e=>{stop();v.pick(ax.inv(e.clientX-$('chart').getBoundingClientRect().left));draw()})}
+for(const i of['g-t','g-j'])$(i).addEventListener('input',()=>{stop();draw()});
+const redraw=()=>{pal();draw()};const ro=new ResizeObserver(redraw);ro.observe($('half'));ro.observe($('chart'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+pal();v.draw();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

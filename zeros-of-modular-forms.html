@@ -34,7 +34,7 @@ h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;let
 .home:hover,.home:focus-visible{text-decoration:underline;outline:none}
 </style>
 <header class="strip band">
-  <a class="home" href="index.html">Equidistribution on the modular surface: all pages</a>
+  <a class="home" href="index.html">Seeing automorphic forms: all pages</a>
   <h1>Zeros of modular forms: on the arc, or everywhere</h1>
   <p>Raise the weight. The zeros of the Eisenstein series never leave the unit arc, while the zeros of a Hecke cusp form spread over the whole surface.</p>
 </header>
@@ -91,10 +91,10 @@ select.txt{padding:0 8px}
 <main class="band">
 <div class="wrap">
   <div class="left">
-  <figure class="pl"><figcaption>Upper half-plane <span>the highest zeros are off the top</span></figcaption>
-    <div class="sq view"><canvas id="half" role="img" aria-label="Fundamental domain in the upper half-plane with the points"></canvas></div></figure>
-  <figure class="pl"><figcaption>Equal-area picture <span>height drawn as 1/Im z</span></figcaption>
-    <div class="sq view"><canvas id="area" role="img" aria-label="The same points, drawn so that hyperbolic area is true"></canvas></div></figure>
+  <figure class="pl"><figcaption>Upper half-plane <span id="cap1">the highest zeros are off the top</span></figcaption>
+    <div class="sq view"><canvas id="half" role="img" aria-label="Upper half-plane"></canvas></div></figure>
+  <figure class="pl"><figcaption>Equal-area picture <span id="cap2">height drawn as 1/Im z</span></figcaption>
+    <div class="sq view"><canvas id="area" role="img" aria-label="Equal-area picture"></canvas></div></figure>
   <figure class="pl wide"><figcaption>Share of zeros above height T <span>Red: the cusp form. Blue: E<sub>k</sub>, none above height 1. Dashed gold: share of the area, the equidistributed limit.</span></figcaption>
     <div class="chart"><canvas id="chart" role="img" aria-label="Chart: share of zeros above each height"></canvas></div></figure>
   </div>
@@ -177,7 +177,7 @@ function tiles(){const o=[];for(let c=1;c<=6;c++)for(let a=-c-1;a<=c+1;a++){if(g
 const TILES=tiles(),ARC=[...Array(41)].map((_,i)=>{const t=2*Math.PI/3-i*Math.PI/120;return[Math.cos(t),Math.sin(t)]});
 function drawHalf(pts,o){const[x,w,h]=setup($('half')),s=w/(2*HW),k=s,X=u=>w/2+u*s,Y=v=>h-26-v*k;hv={x0:u=>(u-w/2)/s,y0:v=>(h-26-v)/k};
  x.save();x.beginPath();x.rect(0,0,w,h-26);x.clip();
- x.beginPath();x.moveTo(X(-.5),0);ARC.forEach(([u,v])=>x.lineTo(X(u),Y(v)));x.lineTo(X(.5),0);x.closePath();x.fillStyle=P.bg;x.fill();
+ x.beginPath();x.moveTo(X(-.5),0);ARC.forEach(([u,v])=>x.lineTo(X(u),Y(v)));x.lineTo(X(.5),0);x.closePath();x.fillStyle=P.bg;x.fill();if(o.img){x.save();x.clip();x.imageSmoothingEnabled=true;x.drawImage(o.img,X(-.5),Y(1.92),s,s*1.08);x.restore()}
  if(o.tiles)for(const t of TILES)path(x,t.map(([u,v])=>[X(u),Y(v)]),P.line,.8);
  for(const g of pts)dots(x,g,X,Y);
  path(x,[[X(-.5),0],...ARC.map(([u,v])=>[X(u),Y(v)]),[X(.5),0]],P.ink,1.4);
@@ -232,7 +232,7 @@ const draw=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;v.draw()})
 const stop=()=>{if(play){cancelAnimationFrame(play);play=0}B.textContent=LBL};
 const tick=t=>{const more=v.step(Math.min(.1,Math.max(0,t-last)/1000));last=t;v.draw();if(more)play=requestAnimationFrame(tick);else stop()};
 B.onclick=()=>{if(play)return stop();v.start();B.textContent='Pause';last=performance.now();play=requestAnimationFrame(tick)};
-$('shade').addEventListener('input',draw);
+$('shade')?.addEventListener('input',draw);
 if(v.pick){$('chart').style.cursor='pointer';$('chart').addEventListener('click',e=>{stop();v.pick(ax.inv(e.clientX-$('chart').getBoundingClientRect().left));draw()})}
 for(const i of['z-k','z-f','z-e','z-m'])$(i).addEventListener('input',()=>{if(i==='z-k')stop();draw()});
 const redraw=()=>{pal();draw()};const ro=new ResizeObserver(redraw);ro.observe($('half'));ro.observe($('chart'));
