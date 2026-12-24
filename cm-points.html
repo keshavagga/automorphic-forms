@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM points and Duke’s theorem</title>
+<meta name="claude:search" content="An interactive page on Duke’s theorem. Choose a fundamental discriminant D and see its CM points (Heegner points) in the fundamental domain, in a half-plane picture and an equal-area picture, with a chart of how the unevenness falls as the discriminant grows. Blue and white with red points.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an exact instrument for a class on automorphic forms, one of a set of companion pages
+   IDEA an engineering datasheet plate: input on the left, what the mathematics does on the right
+   PICTURE the live figure the student drags, large, with the readout beside it
+   COLOUR white ground, black ink, cobalt strip and marks, pale cobalt zones, vermilion for poles and warnings
+   TYPE Space Grotesk 600 for titles, Inter for text and numbers
+   LAYOUT laptop: figures then a readout column; 720px: figures side by side, readout below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--muted:light-dark(#4a5170,#a3acd0);--strip:light-dark(#1240e0,#1838c8);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#c9d3f5,#2b3766);--grid:light-dark(#dde4fb,#1c2650);--curve:light-dark(#0a5cff,#5b8cff);--good:light-dark(#00804a,#3fd18a);--bad:light-dark(#c2261c,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+:root{--mute:var(--muted);--pale:var(--zone);--blue:var(--curve);--red:light-dark(#d9380f,#ff8a5c);--gold:light-dark(#a87200,#f2c14e)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:var(--strip);color:#fff;padding-block:14px 16px}
+.strip h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+.strip p{margin:6px 0 0;max-width:72ch;color:#dfe6ff}
+.home{color:#dfe6ff;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.home:hover,.home:focus-visible{text-decoration:underline;outline:none}
+</style>
+<header class="strip band">
+  <a class="home" href="index.html">Equidistribution on the modular surface: all pages</a>
+  <h1>CM points spread out as |D| grows</h1>
+  <p>Choose a discriminant. Each ideal class gives one point on the modular surface, and as |D| grows the points spread evenly. That is Duke’s theorem, and subconvexity made visible.</p>
+</header>
+<style>
+.wrap{display:grid;gap:20px;padding-block:20px 8px;max-width:1400px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 330px;align-items:start}
+.wrap.one{grid-template-columns:minmax(0,1fr) 340px}
+.wrap.one .sq{max-width:780px}
+.pl{margin:0}
+.pl figcaption{font-weight:600;font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pl figcaption span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.sq{position:relative;aspect-ratio:1;width:100%;border:1px solid var(--line);background:var(--zone)}
+.sq canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.sq canvas:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.drag{cursor:crosshair}
+@media(max-width:1100px){.wrap,.wrap.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wrap.one .pl{grid-column:1/-1}.side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(17em,1fr))}}
+@media(max-width:600px){.wrap,.wrap.one{grid-template-columns:minmax(0,1fr)}.sq{max-width:min(100%,44svh);margin:0 auto}.wrap.one .sq{max-width:min(100%,60svh)}}
+.side{display:grid;gap:14px;font-size:15px;align-content:start}
+.box{background:var(--zone);border:1px solid var(--line);padding:14px}
+.box h2{font-size:17px;margin-bottom:8px}
+.sub{font-size:14px;color:var(--muted);margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:hover,.btn:hover{border-color:var(--strip)}
+.seg button[aria-pressed=true]{background:var(--strip);border-color:var(--strip);color:#fff}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rng{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:12px}
+.rng input{width:100%;accent-color:var(--strip);height:28px}
+.rng output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3ch;text-align:right}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--strip);flex:none}
+.txt{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1em}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.say{margin:8px 0 0}
+.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;display:block;line-height:1.2}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.key{display:grid;gap:4px;margin-top:10px;font-size:14px}
+.ramp{height:12px;background:linear-gradient(90deg,#1240e0,#eef2ff 55%,#e6261f)}
+.ramp+div{display:flex;justify-content:space-between;color:var(--muted)}
+.mini{position:relative;height:170px;margin-top:4px}
+.mini canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.left{grid-column:span 2;display:grid;align-items:end;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wide{grid-column:1/-1}
+.chart{position:relative;height:250px;border:1px solid var(--line);background:var(--zone)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view canvas{touch-action:auto}
+.wide figcaption{display:block}.wide figcaption span{display:block}
+select.txt{padding:0 8px}
+@media(max-width:600px){.left{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band">
+<div class="wrap">
+  <div class="left">
+  <figure class="pl"><figcaption>Upper half-plane <span>the highest points are off the top</span></figcaption>
+    <div class="sq view"><canvas id="half" role="img" aria-label="Fundamental domain in the upper half-plane with the points"></canvas></div></figure>
+  <figure class="pl"><figcaption>Equal-area picture <span>height drawn as 1/Im z</span></figcaption>
+    <div class="sq view"><canvas id="area" role="img" aria-label="The same points, drawn so that hyperbolic area is true"></canvas></div></figure>
+  <figure class="pl wide"><figcaption>Worst cell error against |D| <span>Largest gap between a cell’s share of the points and its share of the area. Blue is your D. Tap to jump.</span></figcaption>
+    <div class="chart"><canvas id="chart" role="img" aria-label="Chart: unevenness against the size of D"></canvas></div></figure>
+  </div>
+  <aside class="side">
+    <div class="box"><h2>Fundamental discriminant D</h2>
+      <input class="txt" id="m-d" type="number" min="-3000000" max="-3" step="1" value="-100003" aria-label="Fundamental discriminant">
+      <div class="rng"><span>|D|</span><input id="m-s" type="range" min="0.48" max="6.4" step="0.01" value="5" aria-label="Size of the discriminant, logarithmic"><span></span></div>
+      <div class="row"><button class="btn" id="play" type="button">Grow |D|</button></div>
+      <div class="row seg"><button type="button" data-d="-23">−23</button><button type="button" data-d="-163">−163</button><button type="button" data-d="-9995">−9995</button><button type="button" data-d="-999983">−999983</button></div>
+      <p class="sub">Any other number moves to the nearest fundamental discriminant.</p>
+    </div>
+    <div class="box"><h2>Readout</h2>
+      <dl class="kv"><dt id="k1l"></dt><dd id="k1"></dd><dt>Fullest cell</dt><dd id="k2"></dd><dt>Emptiest cell</dt><dd id="k3"></dd></dl>
+      <label class="chk"><input type="checkbox" id="shade" checked> Shade equal-area cells: red holds too many, blue too few</label>
+    </div>
+  </aside>
+</div>
+</main>
+<style>
+.notes{padding-block:8px 36px;max-width:1400px;margin:0 auto}
+.notes h2{font-size:22px;margin:12px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px 28px}
+.cols p{margin:0;max-width:70ch}
+.cols a{color:var(--curve)}
+</style>
+<section class="band notes">
+  <h2>What to look for</h2>
+  <div class="cols">
+    <p><strong>The points.</strong> Each reduced form (a, b, c) with b² − 4ac = D gives (−b + √D)/2a. These are the elliptic curves with complex multiplication by the ring of integers of ℚ(√D), one for each of the h(D) ideal classes.</p>
+    <p><strong>Duke, 1988.</strong> As D → −∞ through fundamental discriminants, these points become equidistributed. Try −163 first: class number one, so a single point.</p>
+    <p><strong>Why subconvexity.</strong> Tested against E(z, ½+it), the sum over CM points has size |D|<sup>1/4</sup>·|L(½+it, χ<sub>D</sub>)|, up to factors that do not grow with D. There are about |D|<sup>1/2</sup> points to beat. The convexity bound L ≪ |D|<sup>1/4+ε</sup> only ties, and any power saved beyond it wins.</p>
+    <p><strong>Why two pictures.</strong> Hyperbolic area dx dy/y² is hard to judge by eye in the half-plane. Replacing the height by 1/Im z makes it ordinary area, so evenly spread points look even and the infinite cusp fits on the page.</p>
+    <p><strong>The gold line.</strong> Slope −¼ is what the Lindelöf hypothesis allows for a smooth test function. Here it is only a guide for the eye, since cells have sharp edges. Points on the boundary of the domain are drawn at both glued places, paler, and count half at each.</p>
+    <p><strong>Source.</strong> <a href="https://www.math.ucla.edu/~wdduke/preprints/linnik.pdf">Duke’s own introduction, Theorem B</a>.</p>
+  </div>
+</section>
+<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"><i class="pi" style="color:var(--ink)"></i><i class="pm" style="color:var(--muted)"></i><i class="pg" style="color:var(--grid)"></i><i class="pz" style="color:var(--zone)"></i><i class="ps" style="color:var(--strip)"></i><i class="pc" style="color:var(--curve)"></i><i class="pd" style="color:var(--good)"></i><i class="pb" style="color:var(--bad)"></i></span>
+<script>
+const DATA={};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=2*Math.PI,S3=Math.sqrt(3)/2;
+const P={},probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden';document.body.append(probe);
+const pal=()=>{for(const k of['ink','mute','line','bg','blue','red','gold','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}};
+const setup=c=>{const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.globalAlpha=1;return[x,w,h]};
+const txt=(x,s,u,v,c,al='left')=>{x.font='13px Inter, system-ui, sans-serif';x.fillStyle=c;x.textAlign=al;x.fillText(s,u,v)};
+const path=(x,p,c,lw=1,dash=[])=>{x.beginPath();p.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash);x.stroke();x.setLineDash([])};
+const neg=s=>String(s).replace(/-/g,'−'),gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return Math.abs(a)};
+const sup=n=>String(n).replace(/[0-9-]/g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+
+/* ---------- arithmetic ---------- */
+// move x+iy into the fundamental domain |Re|<=1/2, |z|>=1
+function reduce(x,y){for(let i=0;i<500;i++){x-=Math.round(x);const n=x*x+y*y;if(n>=1)break;x=-x/n;y=y/n}return[x,y]}
+// boundary points of the domain are glued in pairs: draw both copies, each with weight 1/2
+function glue(p){const o=[];for(const[x,y]of p){const edge=Math.abs(Math.abs(x)-.5)<1e-9||(Math.abs(x*x+y*y-1)<1e-8&&Math.abs(x)>1e-9);if(edge)o.push([x,y,.5],[-x,y,.5]);else o.push([x,y,1])}return o}
+// reduced primitive forms of discriminant D<0, as CM points
+function cm(D){const o=[],r=Math.sqrt(-D);for(let a=1;3*a*a<=-D;a++)for(let b=(D&1)?1:0;b<=a;b+=2){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||gcd(gcd(a,b),c)!==1)continue;o.push([-b/(2*a),r/(2*a)]);if(b>0&&b<a&&a<c)o.push([b/(2*a),r/(2*a)])}return o}
+const sqfree=n=>{for(let p=2;p*p<=n;p++)if(n%(p*p)===0)return false;return true};
+const fund=D=>{const n=-D;if(n<3)return false;if(n%4===3)return sqfree(n);if(n%4)return false;const m=n/4;return(m%4===1||m%4===2)&&sqfree(m)};
+const nearFund=n=>{for(let i=0;;i++){if(fund(-(n+i)))return-(n+i);if(n-i>2&&fund(-(n-i)))return-(n-i)}};
+// zeros of E_k on the arc (k = 12n): e^{ikt/2}E_k(e^{it}) is real and changes sign between t = 2πm/k and 2π(m+1)/k
+function eisZeros(k){const F=t=>{let s=0;for(let c=0;c<=6;c++)for(let d=c?-6:1;d<=(c?6:1);d++){if(gcd(c,d)!==1)continue;const re=(c+d)*Math.cos(t/2),im=(c-d)*Math.sin(t/2),m=Math.hypot(re,im);s+=Math.exp(-k*Math.log(m))*Math.cos(k*Math.atan2(im,re))}return s};
+ const o=[];for(let m=k/4;m<k/3;m++){let a=TAU*m/k,b=TAU*(m+1)/k,fa=F(a);for(let i=0;i<50;i++){const c=(a+b)/2,f=F(c);if(f*fa>0){a=c;fa=f}else b=c}const t=(a+b)/2;o.push([Math.cos(t),Math.sin(t)])}return o}
+// j(z), and log|Delta(z)|, for z in the fundamental domain
+function jd(x,y){const m=Math.exp(-TAU*y),q=[m*Math.cos(TAU*x),m*Math.sin(TAU*x)],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];let p=[1,0],e=[1,0],D=[1,0];
+ for(let n=1;n<=9;n++){p=mul(p,q);let s=0;for(let d=1;d<=n;d++)if(n%d===0)s+=d**3;e=[e[0]+240*s*p[0],e[1]+240*s*p[1]];D=mul(D,[1-p[0],-p[1]])}
+ let E=mul(e,mul(e,e));let D24=[1,0];for(let i=0;i<24;i++)D24=mul(D24,D);const n=D24[0]**2+D24[1]**2,r=[(E[0]*D24[0]+E[1]*D24[1])/n,(E[1]*D24[0]-E[0]*D24[1])/n],c=Math.cos(TAU*x)/m,t=-Math.sin(TAU*x)/m;
+ return{j:[r[0]*c-r[1]*t,r[0]*t+r[1]*c],ld:-TAU*y+24*Math.log(Math.hypot(...D))}}
+
+/* ---------- equal-area cells: (asin x, sqrt(1-x²)/y) carries dx dy/y² to flat area on a rectangle ---------- */
+const cellOf=(x,y,[A,B])=>{const i=Math.min(A-1,Math.max(0,Math.floor((Math.asin(x)*3/Math.PI+.5)*A))),j=Math.min(B-1,Math.floor(Math.sqrt(1-x*x)/y*B));return j*A+i};
+function share(pts,G){const c=new Float64Array(G[0]*G[1]);let t=0;for(const[x,y,w]of pts){c[cellOf(x,y,G)]+=w;t+=w}if(t)for(let i=0;i<c.length;i++)c[i]*=c.length/t;return c}
+
+/* ---------- the two pictures ---------- */
+const HW=1.02;let hv;
+function tiles(){const o=[];for(let c=1;c<=6;c++)for(let a=-c-1;a<=c+1;a++){if(gcd(a,c)!==1)continue;let d=0;while((((a*d-1)%c)+c)%c)d++;const b=(a*d-1)/c;for(let m=-5;m<=5;m++){const D=d+m*c,B=b+m*a,im=(x,y)=>{const e=c*x+D,n=e*e+c*c*y*y;return[((a*x+B)*e+a*c*y*y)/n,y/n]};
+ const arc=[],side=[];for(let t=0;t<=16;t++){const h=Math.PI/3+t*Math.PI/48;arc.push(im(Math.cos(h),Math.sin(h)))}for(let t=0;t<=24;t++)side.push(im(.5,S3*Math.exp(t*t*.01)));o.push(arc,side)}}return o}
+const TILES=tiles(),ARC=[...Array(41)].map((_,i)=>{const t=2*Math.PI/3-i*Math.PI/120;return[Math.cos(t),Math.sin(t)]});
+function drawHalf(pts,o){const[x,w,h]=setup($('half')),s=w/(2*HW),k=s,X=u=>w/2+u*s,Y=v=>h-26-v*k;hv={x0:u=>(u-w/2)/s,y0:v=>(h-26-v)/k};
+ x.save();x.beginPath();x.rect(0,0,w,h-26);x.clip();
+ x.beginPath();x.moveTo(X(-.5),0);ARC.forEach(([u,v])=>x.lineTo(X(u),Y(v)));x.lineTo(X(.5),0);x.closePath();x.fillStyle=P.bg;x.fill();
+ if(o.tiles)for(const t of TILES)path(x,t.map(([u,v])=>[X(u),Y(v)]),P.line,.8);
+ for(const g of pts)dots(x,g,X,Y);
+ path(x,[[X(-.5),0],...ARC.map(([u,v])=>[X(u),Y(v)]),[X(.5),0]],P.ink,1.4);
+ if(o.over)o.over(x,X,Y,w,h);x.restore();
+ path(x,[[0,h-26],[w,h-26]],P.mute,1);for(const[u,l]of[[-.5,'−½'],[0,'0'],[.5,'½']])txt(x,l,X(u),h-8,P.mute,'center');
+ for(const v of[1,2]){path(x,[[0,Y(v)],[6,Y(v)]],P.mute,1);txt(x,v===1?'i':'2i',10,Y(v)+4,P.mute)}}
+function dots(x,g,X,Y){x.fillStyle=g.c;x.globalAlpha=g.a??1;const r=g.r;if(r<1.6)for(const[u,v]of g.p)x.fillRect(X(u)-r,Y(v)-r,2*r,2*r);
+ else for(const[u,v,wt]of g.p){x.globalAlpha=wt<1?.62:1;x.beginPath();x.arc(X(u),Y(v),r,0,7);x.fill();x.strokeStyle=P.bg;x.lineWidth=.8;x.stroke()}x.globalAlpha=1}
+function drawArea(pts,o,cv=$('area')){const[x,w,h]=setup(cv),bare=o.bare,top=bare?10:30,s=Math.min(w-(bare?20:56),(h-top-(bare?10:32))*S3),ox=w/2+(bare?0:10),X=u=>ox+u*s,U=u=>top+u*s,Y=v=>U(1/v);
+ const edge=[];for(let i=0;i<=40;i++){const u=-.5+i/40;edge.push([X(u),U(1/Math.sqrt(1-u*u))])}
+ const F=()=>{x.beginPath();x.moveTo(X(-.5),U(0));edge.forEach(p=>x.lineTo(...p));x.lineTo(X(.5),U(0));x.closePath()};
+ F();x.fillStyle=P.bg;x.fill();
+ if(o.img){x.save();F();x.clip();x.imageSmoothingEnabled=true;x.drawImage(o.img,X(-.5),U(0),s,s/S3);x.restore()}
+ const[A,B]=o.G,cut=i=>Math.sin(-Math.PI/6+i*Math.PI/3/A);
+ if(o.cells&&!o.img)for(let j=0;j<B;j++)for(let i=0;i<A;i++){const e=o.cells[j*A+i]-1;x.beginPath();const a=cut(i),b=cut(i+1),q=(t,l)=>{const u=a+(b-a)*t;return[X(u),U(l/B/Math.sqrt(1-u*u))]};for(let t=0;t<=8;t++)x.lineTo(...q(t/8,j));for(let t=8;t>=0;t--)x.lineTo(...q(t/8,j+1));x.closePath();x.fillStyle=e>0?P.red:P.blue;x.globalAlpha=Math.min(.5,Math.abs(e)*.42);x.fill();x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=.8;x.stroke()}
+ for(const g of pts)dots(x,g,X,Y);
+ F();x.strokeStyle=P.ink;x.lineWidth=1.4;x.stroke();if(o.over)o.over(x,X,Y,w,h);if(bare)return;
+ txt(x,'cusp, Im z = ∞',X(0),U(0)-10,P.mute,'center');for(const v of[4,2,1.33,1]){path(x,[[X(-.5)-5,Y(v)],[X(-.5),Y(v)]],P.mute);txt(x,v===1?'i':v===1.33?'4i/3':v+'i',X(-.5)-8,Y(v===1.33?4/3:v)+4,P.mute,'right')}
+ txt(x,'−½',X(-.5),h-8,P.mute,'center');txt(x,'½',X(.5),h-8,P.mute,'center')}
+const kpi=(n,l,c)=>{$('k1').textContent=n;$('k1l').innerHTML=l;$('k2').textContent=c?Math.max(...c).toFixed(2)+' × fair share':'–';$('k3').textContent=c?Math.min(...c).toFixed(2)+' × fair share':'–'};
+const shaded=c=>$('shade').checked?c:null;
+
+/* ---------- axes for charts ---------- */
+function axes(x0,x1,y0,y1,L=54){const[x,w,h]=setup($('chart')),X=u=>L+(u-x0)/(x1-x0)*(w-L-16),Y=v=>14+(y1-v)/(y1-y0)*(h-14-44);return{x,w,h,X,Y,xt(u,l){path(x,[[X(u),Y(y0)],[X(u),Y(y0)+4]],P.mute);txt(x,l,X(u),Y(y0)+18,P.mute,'center')},yt(v,l){path(x,[[L,Y(v)],[w-16,Y(v)]],P.line);txt(x,l,L-7,Y(v)+4,P.mute,'right')},name(s){txt(x,s,(L+w-16)/2,h-7,P.mute,'center')},inv:u=>x0+(u-L)/(w-L-16)*(x1-x0)}}
+let ax;
+
+let mass={};
+const PX=120,PY=139;let grid=null;
+function massImage(k,zs,key){if(mass.key===key+P.red)return mass.img;
+ if(!grid){grid=[];for(let r=0;r<PY;r++)for(let c=0;c<PX;c++){const x=-.5+(c+.5)/PX,u=(r+.5)/PY/S3,y=1/u;grid.push(u*u*(1-x*x)>1?null:{y,...(y<100?jd(x,y):{j:null,ld:-TAU*y})})}}
+ const js=zs.map(([x,y])=>jd(x,y).j),L=grid.map(g=>{if(!g)return-Infinity;let s=k/2*Math.log(g.y)+k/12*g.ld;for(const[a,b]of js)s+=g.j?Math.log(Math.hypot(g.j[0]-a,g.j[1]-b)):TAU*g.y;return 2*s});
+ const top=Math.max(...L);let sum=0,n=0;L.forEach((v,i)=>{if(grid[i]){sum+=Math.exp(v-top);n++}});const mean=sum/n;
+ const cv=document.createElement('canvas');cv.width=PX;cv.height=PY;const cx=cv.getContext('2d'),im=cx.createImageData(PX,PY),rgb=s=>{cx.fillStyle=s;cx.fillRect(0,0,1,1);return cx.getImageData(0,0,1,1).data},A=rgb(P.bg),B=rgb(P.blue);
+ L.forEach((v,i)=>{const t=Math.min(1,Math.sqrt(Math.exp(v-top)/mean/4))*.85;for(let q=0;q<3;q++)im.data[4*i+q]=A[q]+(B[q]-A[q])*t;im.data[4*i+3]=255});cx.putImageData(im,0,0);mass={key:key+P.red,img:cv};return cv}
+let D=-100003,duke=null;
+const disc=p=>{const c=share(glue(p),[5,4]);return Math.max(...c.map(v=>Math.abs(v-1)))/20};
+const v={draw(){const raw=cm(D),p=glue(raw),G=[5,4],c=share(p,G),n=raw.length,g=[{p,c:P.red,r:n>900?2:n>200?2.7:n>40?3.8:6}];
+  drawHalf(g,{});drawArea(g,{G,cells:shaded(c)});kpi(n.toLocaleString('en'),`Points, h(${neg(D)})`,c);
+  if(!duke){duke=[];let last=0;for(let l=.9;l<=6.4;l+=.045){const d=nearFund(Math.round(10**l));if(d!==last){last=d;duke.push([Math.log10(-d),disc(cm(d)),d])}}}
+  const a=ax=axes(.8,6.45,-2.8,.1);for(const[v,l]of[[0,'100%'],[-1,'10%'],[-2,'1%']])a.yt(v,l);for(let i=1;i<=6;i++)a.xt(i,'10'+sup(i));a.name('|D|');
+  path(a.x,[[a.X(1),a.Y(-.45)],[a.X(6.4),a.Y(-.45-5.4/4)]],P.gold,1.6,[6,3]);txt(a.x,'slope −¼',a.X(5.75),a.Y(-.8),P.gold,'center');
+  for(const[u,v]of duke){a.x.beginPath();a.x.arc(a.X(u),a.Y(Math.log10(v)),2.6,0,7);a.x.fillStyle=P.red;a.x.fill()}
+  a.x.beginPath();a.x.arc(a.X(Math.log10(-D)),a.Y(Math.log10(disc(raw))),6.5,0,7);a.x.fillStyle=P.blue;a.x.fill()},
+ pick(u){let b=duke[0];for(const q of duke)if(Math.abs(q[0]-u)<Math.abs(b[0]-u))b=q;setD(b[2])},
+ step(dt){const v=+$('m-s').value+dt*.55;$('m-s').value=v;setD(-Math.round(10**v),1);return v<6.4},start(){if(+$('m-s').value>=6.39)$('m-s').value=.48}};
+function setD(d,keep){D=nearFund(Math.min(3e6,Math.max(3,Math.abs(Math.round(d))||3)));if(document.activeElement!==$('m-d'))$('m-d').value=D;if(!keep)$('m-s').value=Math.log10(-D)}
+
+
+let play=0,last=0,queued=0;const B=$('play'),LBL=B.textContent;
+const draw=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;v.draw()})};
+const stop=()=>{if(play){cancelAnimationFrame(play);play=0}B.textContent=LBL};
+const tick=t=>{const more=v.step(Math.min(.1,Math.max(0,t-last)/1000));last=t;v.draw();if(more)play=requestAnimationFrame(tick);else stop()};
+B.onclick=()=>{if(play)return stop();v.start();B.textContent='Pause';last=performance.now();play=requestAnimationFrame(tick)};
+$('shade').addEventListener('input',draw);
+if(v.pick){$('chart').style.cursor='pointer';$('chart').addEventListener('click',e=>{stop();v.pick(ax.inv(e.clientX-$('chart').getBoundingClientRect().left));draw()})}
+$('m-s').addEventListener('input',()=>{stop();setD(10**$('m-s').value,1);draw()});
+$('m-d').addEventListener('change',()=>{stop();setD(+$('m-d').value);$('m-d').value=D;draw()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{stop();setD(+b.dataset.d);draw()});
+const redraw=()=>{pal();draw()};const ro=new ResizeObserver(redraw);ro.observe($('half'));ro.observe($('chart'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+pal();v.draw();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
